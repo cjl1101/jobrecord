@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>IT岗位求职记录系统 - 岗位列表</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .author {
+            color: #666;
+            font-size: 14px;
+        }
+        .search-form {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 6px;
+        }
+        .search-form input {
+            padding: 8px 12px;
+            margin-right: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 200px;
+        }
+        .search-form button {
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .search-form button:hover {
+            background-color: #45a049;
+        }
+        .add-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #2196F3;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .add-btn:hover {
+            background-color: #0b7dda;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .action-links a {
+            margin-right: 10px;
+            text-decoration: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+        .edit-link {
+            background-color: #ffc107;
+            color: #333;
+        }
+        .edit-link:hover {
+            background-color: #e0a800;
+        }
+        .delete-link {
+            background-color: #dc3545;
+            color: white;
+        }
+        .delete-link:hover {
+            background-color: #c82333;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>IT岗位求职记录系统</h1>
+        <div class="author">作者：<span th:text="${author}">陈俊霖</span></div>
+    </div>
+
+    <!-- 修正添加按钮路径 -->
+    <a href="/job/add" class="add-btn">添加新岗位</a>
+
+    <!-- 修正搜索表单提交路径 -->
+    <div class="search-form">
+        <form action="/job/search" method="get">
+            <input type="text" name="companyName" placeholder="企业名称" th:value="${companyName}">
+            <input type="text" name="jobName" placeholder="岗位名称" th:value="${jobName}">
+            <button type="submit">搜索</button>
+        </form>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>企业名称</th>
+            <th>岗位名称</th>
+            <th>薪资</th>
+            <th>地址</th>
+            <th>创建时间</th>
+            <th>操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="job : ${jobs}">
+            <td th:text="${job.id}"></td>
+            <td th:text="${job.companyName}"></td>
+            <td th:text="${job.jobName}"></td>
+            <td th:text="${job.salary}"></td>
+            <td th:text="${job.address}"></td>
+            <!-- 修复时间格式化：用 #temporals 替代 #dates -->
+            <td th:text="${#temporals.format(job.createTime, 'yyyy-MM-dd HH:mm')}"></td>
+            <td class="action-links">
+                <!-- 修正编辑和删除路径 -->
+                <a th:href="@{/job/edit/{id}(id=${job.id})}" class="edit-link">编辑</a>
+                <a th:href="@{/job/delete/{id}(id=${job.id})}" class="delete-link" onclick="return confirm('确定要删除这条记录吗？')">删除</a>
+            </td>
+        </tr>
+        <tr th:if="${jobs.isEmpty()}">
+            <td colspan="7" class="no-data">暂无岗位记录</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
